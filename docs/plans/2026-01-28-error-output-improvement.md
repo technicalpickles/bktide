@@ -1,7 +1,5 @@
 # Error Output Improvement Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Improve CLI error messages to be actionable and user-friendly instead of generic Commander.js defaults.
 
 **Architecture:** Custom Commander.js error handler that intercepts default errors and enhances them with context-aware suggestions. Centralized in `src/utils/commander-error-handler.ts`.
