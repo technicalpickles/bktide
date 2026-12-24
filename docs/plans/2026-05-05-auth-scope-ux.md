@@ -1,7 +1,5 @@
 # Auth Scope UX Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Make missing token scopes visible *before* commands fail, and make the recovery path obvious when they do.
 
 **Architecture:** Switch scope probing from per-org resource checks to a single `GET /v2/access-token` call (returns `{ uuid, scopes }`), thread scopes through `TokenValidationStatus`, surface them in `bktide token --check`, and add a centralized scope-error parser that any command can use.

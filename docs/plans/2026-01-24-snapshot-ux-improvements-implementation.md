@@ -1,7 +1,5 @@
 # Snapshot UX Improvements Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Enhance snapshot command with better navigation (manifest v2), annotations support, and contextual tips.
 
 **Architecture:** Update Snapshot command to: (1) capture annotations via REST API, (2) enhance manifest.json with full job metadata and annotations status, (3) display contextual post-command tips using Reporter, (4) add comprehensive README documentation.

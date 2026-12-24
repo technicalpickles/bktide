@@ -1,7 +1,5 @@
 # Smart Argument Parsing Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Allow `bktide builds gesso/zenpayroll` and `bktide pipelines gesso` to work by interpreting positional arguments as flag equivalents.
 
 **Architecture:** Add optional positional arguments to Commander.js command definitions, then parse them in the preAction hook to populate options. Reuse existing `parseBuildkiteReference` utility for org/pipeline extraction.

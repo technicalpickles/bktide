@@ -1,7 +1,5 @@
 # `--watch` Flag Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Add `--watch` flag to `bktide build` and `bktide snapshot` commands that polls until build completes.
 
 **Architecture:** New `BuildPoller` service handles polling logic with callback-based API. Commands wire up callbacks for their specific display needs. Poller tracks job state diffs internally and emits change events.

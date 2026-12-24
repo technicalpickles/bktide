@@ -1,7 +1,5 @@
 # Snapshot Tips Display Fixes Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Fix snapshot navigation tips display issues: enable testing with force-interactive flag and improve path formatting.
 
 **Architecture:** Add BKTIDE_FORCE_INTERACTIVE env var support to Reporter's isInteractive() check, and update displayNavigationTips() to use tilde paths (~) instead of ugly relative paths.
