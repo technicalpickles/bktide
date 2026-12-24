@@ -1,7 +1,5 @@
 # Pipeline-scoped, date-filtered `builds` Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Let `bktide builds <org>/<pipeline>` list a pipeline's builds from any creator, within an optional date window, using GraphQL.
 
 **Architecture:** Extend the existing GraphQL `GET_BUILDS` query and `BuildkiteClient.getBuilds` with date/state/branch args plus trigger-source fields. In `ListBuilds.execute()`, route pipeline-scoped requests (pipeline given, not `--mine`) to GraphQL (not user-scoped, native date filtering) and map nodes to the formatter's Build shape; keep the REST `getBuilds(creator)` path for the default "my builds" view. Date strings normalize to RFC3339. Single page (`first`); truncation warning driven by `pageInfo.hasNextPage`.

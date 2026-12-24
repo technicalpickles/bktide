@@ -1,7 +1,5 @@
 # Soft Failures Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Add support for distinguishing soft failures (non-blocking job failures) from hard failures in build output.
 
 **Architecture:** Add `softFailed` field to GraphQL fragments, update job classification logic to distinguish soft/hard failures, modify formatters to display soft failures with yellow triangle symbol, migrate snapshot command to use GraphQL for consistency.
@@ -1529,4 +1527,4 @@ After all tasks are complete:
 2. Build the project: `npm run build`
 3. Test with real builds to verify end-to-end functionality
 4. Create a summary commit if needed
-5. Consider using @superpowers:finishing-a-development-branch for next steps
+5. Consider using git:pull-request for next steps

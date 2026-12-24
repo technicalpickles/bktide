@@ -1,7 +1,5 @@
 # Build Creation Commands Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Add `bktide build create` and `bktide build rebuild` subcommands that write to the Buildkite API, with `--watch` support reusing the existing `BuildPoller`.
 
 **Architecture:** Two new commands extending `BaseCommand`. Two new write methods on `BuildkiteRestClient` (built atop a shared `_request` helper that handles auth + rate limits + errors, no cache). One new GraphQL helper for pipeline auto-detection. New formatters for create/rebuild output. The existing `bktide build` command is converted into a command group with `show` as the default subcommand to host the new verbs.

@@ -1,7 +1,5 @@
 # Smart Buildkite Reference Command Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Add a smart command that intelligently parses Buildkite URLs and references (URLs, slash format, hash format) to display pipelines, builds, or step logs.
 
 **Architecture:** Create a new SmartShow command that parses various reference formats, determines the reference type (pipeline, build, or build-with-step), and routes to appropriate display logic. Extend REST client for log fetching, add new GraphQL queries for single pipeline lookup, and create formatters for pipeline details and step logs.

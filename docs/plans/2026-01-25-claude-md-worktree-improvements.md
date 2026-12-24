@@ -18,7 +18,7 @@ Add the following to `~/.claude/CLAUDE.md`:
 ```markdown
 ## Git Worktrees
 
-When using the `superpowers:using-git-worktrees` skill, prefer creating worktrees in `.worktrees` directory relative to the main repository root.
+When using the `git:git-worktrees` skill, prefer creating worktrees in `.worktrees` directory relative to the main repository root.
 
 ### CRITICAL: Working in Worktrees
 

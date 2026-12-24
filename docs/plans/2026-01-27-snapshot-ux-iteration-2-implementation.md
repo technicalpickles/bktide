@@ -1,7 +1,5 @@
 # Snapshot UX Improvements - Iteration 2 Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
-
 **Goal:** Polish snapshot command output and add incremental fetching to avoid re-downloading unchanged data.
 
 **Architecture:** Update npm dev script with visual delimiter, refactor Snapshot output formatting for better spacing/tip placement, change default location to `./tmp/bktide/snapshots/`, add change detection comparing build/job/annotation state against existing manifest, implement selective re-fetching for only changed components, migrate annotations from REST to GraphQL.
