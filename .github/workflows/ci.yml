@@ -8,21 +8,18 @@ on:
 
 jobs:
   test:
-    name: Test and Build
+    # Branch protection on main requires this exact name
+    name: Test and Build (22)
     runs-on: macos-latest  # Use macOS to match the target platform
     
-    strategy:
-      matrix:
-        node-version: [22]  # Only use latest LTS
-        
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         
-      - name: Setup Node.js ${{ matrix.node-version }}
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: '22.23.4'  # Pinned to a patched 22.x LTS
           cache: 'npm'
           
       - name: Install dependencies
@@ -216,7 +213,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22.23.4'
           cache: 'npm'
           
       - name: Install and build
