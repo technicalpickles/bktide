@@ -325,7 +325,7 @@ We use a hybrid CalVer+SemVer approach:
 
 ### Automated Releases
 - Releases happen automatically on merge to `main`
-- Only material changes trigger releases
+- Every merge that passes CI is released, including docs-only changes
 - Alfred workflow is packaged and published
 
 ### Manual Version Bumps
