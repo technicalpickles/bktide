@@ -586,7 +586,9 @@ export class BuildkiteRestClient {
   }
 
   /**
-   * List all artifacts for a build (build-scoped, includes artifacts from all jobs)
+   * List all artifacts for a build (build-scoped, includes artifacts from all jobs).
+   * Stops on a short page instead of following the Link header, which get()
+   * doesn't return (and cached responses don't have).
    */
   public async listBuildArtifacts(
     org: string,
@@ -597,7 +599,20 @@ export class BuildkiteRestClient {
     if (this.debug) {
       logger.debug(`Fetching artifacts for ${org}/${pipeline}/${buildNumber}`);
     }
-    return this.get<BuildkiteArtifact[]>(endpoint);
+
+    const perPage = 100; // Buildkite's maximum
+    const artifacts: BuildkiteArtifact[] = [];
+    let page = 1;
+    let batch: BuildkiteArtifact[];
+    do {
+      batch = await this.get<BuildkiteArtifact[]>(endpoint, {
+        per_page: String(perPage),
+        page: String(page++),
+      });
+      artifacts.push(...batch);
+    } while (batch.length === perPage);
+
+    return artifacts;
   }
 
   /**
