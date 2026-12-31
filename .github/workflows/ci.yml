@@ -47,6 +47,9 @@ jobs:
           node -c dist/index.js
           echo "✅ Built JavaScript is syntactically valid"
           
+      - name: Run unit tests
+        run: npm test
+
       - name: Test CLI functionality (basic)
         run: |
           echo "Testing basic CLI functionality..."

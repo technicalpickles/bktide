@@ -66,7 +66,6 @@ Vitest unit tests with mocked APIs. They don't exercise the built
 ## Gotchas
 
 - **`prime` ignores `--format`** and always prints the same static text.
-- **`boom` prints its error message twice.** That's a bug in the error
-  handling, not a terminal artifact.
-- **`~/.local/state/bktide/logs/cli.log` stays empty**, even with `--debug`.
-  Read the `--debug` output on stderr instead.
+- **`~/.local/state/bktide/logs/cli.log` only gets log messages**, not command
+  output or uncaught errors. Pass `--debug` to get more than warnings and
+  errors in it. Set `XDG_STATE_HOME` to keep test runs out of the real one.
