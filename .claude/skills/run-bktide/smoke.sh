@@ -11,6 +11,11 @@ cd "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 unset BUILDKITE_API_TOKEN BK_TOKEN
 export alfred_version=smoke
 
+# Keep log lines out of the real ~/.local/state/bktide.
+STATE_DIR="$(mktemp -d)"
+trap 'rm -rf "$STATE_DIR"' EXIT
+export XDG_STATE_HOME="$STATE_DIR"
+
 fail=0
 
 check() {

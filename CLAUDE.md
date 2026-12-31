@@ -105,6 +105,12 @@ npm run test:coverage         # Coverage report
 npm run test:extract-patterns # Extract patterns from real data
 ```
 
+### Running the CLI without a real token
+`.claude/skills/run-bktide/smoke.sh` builds the CLI and runs every command that
+needs no token, with your own token, keychain and log file kept out of it. The
+`run-bktide` skill next to it covers running single commands, and which ones
+start real CI work.
+
 ### Pattern-Based Mocking
 Tests use realistic patterns extracted from real Buildkite data:
 - Patterns in `test/fixtures/data-patterns.json` (safe to commit)
@@ -177,5 +183,6 @@ Before implementing major features, check `docs/plans/` for existing designs:
 ## Git Workflow
 
 - Feature branches: `feature/description`
-- Run tests before committing
+- Run `npm run build` and `npm test` before committing. CI runs both, but only on PRs into `main`. A PR stacked on another branch doesn't get them until its base is `main` and it's pushed to or reopened after that
+- Every PR, and every push to one, publishes a GitHub prerelease (`v<version>-pr.<run number>`) from `.github/workflows/pr-prerelease.yml`. That's expected, so leave it alone, and don't cut a release by hand to test a PR
 - Update relevant docs when adding features
