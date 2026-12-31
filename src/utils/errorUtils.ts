@@ -3,10 +3,10 @@
  */
 import * as sourceMap from 'source-map-support';
 import { logger } from '../services/logger.js';
-import { displayCLIError } from './cli-error-handler.js';
 
 /**
- * Initialize error handling for the application
+ * Initialize error handling for the application. The uncaughtException and
+ * unhandledRejection handlers live in index.ts.
  */
 export function initializeErrorHandling(): void {
   // Install source map support for better stack traces
@@ -15,15 +15,6 @@ export function initializeErrorHandling(): void {
     hookRequire: true
   });
   
-  // Set up handlers for uncaught exceptions and unhandled rejections
-  process.on('uncaughtException', (err) => {
-    displayCLIError(err, false);
-  });
-
-  process.on('unhandledRejection', (reason) => {
-    displayCLIError(reason, false);
-  });
-
   logger.debug('Error handling system initialized');
 }
 
