@@ -565,7 +565,7 @@ Available log levels (from most to least verbose):
 
 ## Log Files
 
-Log messages at the current log level and above are written to `~/.local/state/bktide/logs/cli.log` in JSON format (add `--debug` for more), which can be processed with tools like jq:
+Log messages at the current log level and above are written to `~/.local/state/bktide/logs/cli.log` in JSON format (add `--debug` for more), which can be processed with tools like jq. Past 10 MB, the next command moves it to `cli.log.1` and starts a new one:
 
 ```bash
 # View recent errors

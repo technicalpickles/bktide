@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -25,10 +25,10 @@ describe('CLI process', () => {
     rmSync(home, { recursive: true, force: true });
   });
 
-  function bktide(...args: string[]) {
+  function run(...args: string[]) {
     // No inherited env, so no real token. bktide skips the keychain when it
     // thinks Alfred runs it.
-    const result = spawnSync(process.execPath, [viteNode, 'src/index.ts', ...args], {
+    return spawnSync(process.execPath, [viteNode, 'src/index.ts', ...args], {
       cwd: repoRoot,
       encoding: 'utf-8',
       env: {
@@ -39,6 +39,10 @@ describe('CLI process', () => {
         NO_COLOR: '1',
       },
     });
+  }
+
+  function bktide(...args: string[]) {
+    const result = run(...args);
     const log = readFileSync(path.join(home, 'state/bktide/logs/cli.log'), 'utf-8')
       .split('\n')
       .filter(Boolean)
@@ -79,6 +83,23 @@ describe('CLI process', () => {
     expect(log.map(entry => entry.msg)).toContain('Unknown command: totallyfake');
     expect(log.every(entry => entry.level >= 30)).toBe(true);
     expect(stderr.match(/Unknown command: totallyfake/g)).toHaveLength(1);
+  });
+
+  it.each([
+    { size: 10 * 1024 * 1024 + 1, rotated: true },
+    { size: 10 * 1024 * 1024, rotated: false },
+  ])('starts a new cli.log past 10 MB (size $size, rotated $rotated)', ({ size, rotated }) => {
+    const logFile = path.join(home, 'state/bktide/logs/cli.log');
+    mkdirSync(path.dirname(logFile), { recursive: true });
+    writeFileSync(logFile, '');
+    truncateSync(logFile, size);
+    writeFileSync(`${logFile}.1`, 'older');
+
+    run('totallyfake');
+
+    expect(statSync(`${logFile}.1`).size).toBe(rotated ? size : 'older'.length);
+    expect(statSync(logFile).size > size).toBe(!rotated);
+    expect(readFileSync(logFile, 'utf-8')).toContain('Unknown command: totallyfake');
   });
 
   it('keeps command output out of cli.log', () => {

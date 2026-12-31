@@ -8,6 +8,17 @@ fs.mkdirSync(logDir, { recursive: true });
 
 const logFile = path.join(logDir, 'cli.log');
 
+// Start a new file once this one gets big, keeping one old one. Another bktide
+// that's still running just finishes writing to the old file.
+const MAX_LOG_BYTES = 10 * 1024 * 1024;
+try {
+  if (fs.statSync(logFile).size > MAX_LOG_BYTES) {
+    fs.renameSync(logFile, `${logFile}.1`);
+  }
+} catch {
+  // No log yet, or it can't be moved. Neither should stop the command.
+}
+
 const LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
 
 /** The value of --log-level, or undefined when it's missing or not a known level. */
