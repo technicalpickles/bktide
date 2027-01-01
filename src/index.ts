@@ -29,21 +29,14 @@ import {
 } from './commands/index.js';
 import { initializeErrorHandling } from './utils/errorUtils.js';
 import { displayCLIError, setErrorFormat } from './utils/cli-error-handler.js';
-import { logger, setLogLevel } from './services/logger.js';
+import { logger } from './services/logger.js';
 import { WidthAwareHelp } from './ui/help.js';
 import { enhanceCommanderError } from './utils/commander-error-handler.js';
 import { parseBuildkiteReference } from './utils/parseBuildkiteReference.js';
 
-// Set a global error handler for uncaught exceptions
+// Set a global error handler for uncaught exceptions. This is the only one:
+// a second listener would print the same error again.
 const uncaughtExceptionHandler = (err: Error) => {
-  // Remove any existing handlers to avoid duplicates
-  const handlers = process.listeners('uncaughtException');
-  handlers.forEach(listener => {
-    if (listener !== uncaughtExceptionHandler) {
-      process.removeListener('uncaughtException', listener);
-    }
-  });
-  
   displayCLIError(
     err, 
     process.argv.includes('--debug')
@@ -53,14 +46,6 @@ process.on('uncaughtException', uncaughtExceptionHandler);
 
 // Set a global error handler for unhandled promise rejections
 const unhandledRejectionHandler = (reason: unknown) => {
-  // Remove any existing handlers to avoid duplicates
-  const handlers = process.listeners('unhandledRejection');
-  handlers.forEach(listener => {
-    if (listener !== unhandledRejectionHandler) {
-      process.removeListener('unhandledRejection', listener);
-    }
-  });
-  
   displayCLIError(
     reason, 
     process.argv.includes('--debug')
@@ -68,7 +53,6 @@ const unhandledRejectionHandler = (reason: unknown) => {
 };
 process.on('unhandledRejection', unhandledRejectionHandler);
 
-// Initialize error handling after our handlers are registered
 initializeErrorHandling();
 
 const program = new Command();
@@ -785,16 +769,9 @@ program
     }
   });
 
-// Apply log level from command line options before parsing
+// Filled in when program.parse() runs. The log level flags can't wait for that,
+// so services/logger.ts reads them from argv itself.
 const options = program.opts();
-if (options.debug) {
-  // Debug mode takes precedence over log-level
-  setLogLevel('debug');
-  logger.debug('Debug mode enabled via --debug flag');
-} else if (options.logLevel) {
-  setLogLevel(options.logLevel);
-  logger.debug(`Log level set to ${options.logLevel} via --log-level option`);
-}
 
 logger.debug({ 
   pid: process.pid, 

@@ -8,11 +8,34 @@ fs.mkdirSync(logDir, { recursive: true });
 
 const logFile = path.join(logDir, 'cli.log');
 
-// Check for debug flag early, before Commander parses options.
+// Start a new file once this one gets big, keeping one old one. Another bktide
+// that's still running just finishes writing to the old file.
+const MAX_LOG_BYTES = 10 * 1024 * 1024;
+try {
+  if (fs.statSync(logFile).size > MAX_LOG_BYTES) {
+    fs.renameSync(logFile, `${logFile}.1`);
+  }
+} catch {
+  // No log yet, or it can't be moved. Neither should stop the command.
+}
+
+const LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
+
+/** The value of --log-level, or undefined when it's missing or not a known level. */
+function logLevelFlag(argv: string[]): string | undefined {
+  const index = argv.findIndex(arg => arg === '--log-level' || arg.startsWith('--log-level='));
+  if (index === -1) return undefined;
+  const value = argv[index].includes('=') ? argv[index].split('=')[1] : argv[index + 1];
+  return LOG_LEVELS.includes(value) ? value : undefined;
+}
+
+// Check for the level flags early, before Commander parses options.
 // Pino transports filter at initialization time (worker threads with immutable config),
 // so we need to know the level before creating the logger.
 const debugFlagPresent = process.argv.some(arg => arg === '--debug' || arg === '-d');
-const effectiveLevel = debugFlagPresent ? 'debug' : (process.env.LOG_LEVEL || 'info');
+const effectiveLevel = debugFlagPresent
+  ? 'debug'
+  : (logLevelFlag(process.argv) || process.env.LOG_LEVEL || 'info');
 
 export const logger = pino(
   {
@@ -38,7 +61,7 @@ export const logger = pino(
         // Debug output with pretty formatting (to stderr)
         {
           target: 'pino-pretty',
-          level: effectiveLevel,  // Only show when --debug or LOG_LEVEL enables it
+          level: effectiveLevel,  // Only show when --debug, --log-level or LOG_LEVEL enables it
           options: {
             destination: 2,  // stderr - keeps debug separate from stdout for JSON/Alfred
             colorize: true,
@@ -48,18 +71,20 @@ export const logger = pino(
             errorProps: 'err,error,stack,message,code,details'
           }
         },
-        // JSON file output for detailed logging
+        // JSON file output for detailed logging. Must have the same level as the
+        // stderr target: with dedupe, a message only goes to the targets with the
+        // highest level that accepts it, so a lower level here gets nothing.
         {
           target: 'pino/file',
-          level: 'trace',
+          level: effectiveLevel,
           options: { 
             destination: logFile,
             mkdir: true,
-            sync: false 
+            sync: true  // so messages aren't lost when the process exits
           }
         }
       ],
-      dedupe: true
+      dedupe: true  // keeps console-level command output off stderr and out of the file
     },
     serializers: {
       err: pino.stdSerializers.err,
@@ -76,7 +101,8 @@ export const { info, warn, error, debug, trace, fatal } = logger;
 /**
  * Changes the logging level of the current logger instance.
  * Note: This only affects the logger threshold, not transport filtering.
- * For debug output to stderr, use --debug flag or LOG_LEVEL env var at startup.
+ * For debug output to stderr and the log file, use the --debug or --log-level flag,
+ * or the LOG_LEVEL env var, at startup.
  * @param level The new log level to set
  */
 export function setLogLevel(level: 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal' | 'console'): void {

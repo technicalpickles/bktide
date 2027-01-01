@@ -153,7 +153,7 @@ export class PlainTextFormatter extends BaseErrorFormatter implements ErrorForma
     else {
       hints.push('Run with --debug for detailed error information');
       hints.push('Check command syntax: bktide <command> --help');
-      hints.push('Report issues: https://github.com/your-repo/issues');
+      hints.push('Report issues: https://github.com/technicalpickles/bktide/issues');
     }
     
     // Always include debug hint if not already in debug mode
