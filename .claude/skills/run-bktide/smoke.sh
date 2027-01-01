@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 # Smoke-tests bktide's token-free command surface: build the CLI, then run
 # a handful of representative invocations and check their exit codes.
-# Does NOT require a Buildkite API token. Run from the repo root or anywhere
-# inside it — the script cd's to the repo root itself.
+# Never uses a Buildkite API token, even if you have one set up. Run from the
+# repo root or anywhere inside it — the script cd's to the repo root itself.
 set -uo pipefail
 
 cd "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+
+# Hide any real token: bktide skips the keychain when it thinks Alfred runs it.
+unset BUILDKITE_API_TOKEN BK_TOKEN
+export alfred_version=smoke
+
+# Keep log lines out of the real ~/.local/state/bktide.
+STATE_DIR="$(mktemp -d)"
+trap 'rm -rf "$STATE_DIR"' EXIT
+export XDG_STATE_HOME="$STATE_DIR"
 
 fail=0
 
@@ -25,14 +34,16 @@ check() {
 }
 
 echo "== install + build =="
-npm install --no-audit --no-fund
-npm run build
+npm install --no-audit --no-fund || exit 1
+npm run build || exit 1
 
 echo
 echo "== token-free command surface =="
 check "--help"                       0 bin/bktide --help
 check "--version"                    0 bin/bktide --version
 check "<command> --help (builds)"    0 bin/bktide builds --help
+check "job retry --help"             0 bin/bktide job retry --help
+check "build retry-failed --help"    0 bin/bktide build retry-failed --help
 check "prime"                        0 bin/bktide prime
 check "completions fish"             0 bin/bktide completions fish
 check "completions bash"             0 bin/bktide completions bash

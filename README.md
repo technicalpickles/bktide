@@ -542,7 +542,7 @@ These flags work with all commands:
 The CLI uses a structured logging system based on Pino. This provides several benefits:
 
 - Different log levels (trace, debug, info, warn, error, fatal)
-- JSON logs saved to disk (in `log/cli.log`)
+- JSON logs saved to disk (in `~/.local/state/bktide/logs/cli.log`)
 - Pretty-printed logs to the console
 - Performance measurements
 
@@ -565,7 +565,7 @@ Available log levels (from most to least verbose):
 
 ## Log Files
 
-All logs are written to `~/.local/state/bktide/logs/cli.log` in JSON format, which can be processed with tools like jq:
+Log messages at the current log level and above are written to `~/.local/state/bktide/logs/cli.log` in JSON format (add `--debug` for more), which can be processed with tools like jq. Past 10 MB, the next command moves it to `cli.log.1` and starts a new one:
 
 ```bash
 # View recent errors

@@ -4,29 +4,17 @@ description: Build, run, and smoke-test bktide (Buildkite CLI). Use when asked t
 ---
 
 bktide is a TypeScript CLI (Commander.js) for Buildkite CI/CD. It compiles
-to `dist/index.js` and is invoked as `bin/bktide <command>`. Drive it via
-`.claude/skills/run-bktide/smoke.sh` — a shell script, no browser/GUI/REPL
-harness needed since this is a plain CLI.
-
-All paths below are relative to the repo root.
-
-## Prerequisites
-
-Node.js >= 20 (per `package.json` `engines`). No OS packages needed — this
-was built and run on macOS; `@napi-rs/keyring` (used for token storage) only
-ships prebuilt binaries for `darwin-arm64`/`darwin-x64`, so `token --store`
-and any authenticated command that falls back to keychain lookup will not
-work on Linux without a real Buildkite token supplied another way (env var
-or `--token`).
+to `dist/index.js` and is invoked as `bin/bktide <command>`. All paths below
+are relative to the repo root.
 
 ## Setup + Build
+
+Needs Node.js >= 20; `mise.toml` pins the version CI uses.
 
 ```bash
 npm install
 npm run build   # tsc -> dist/index.js
 ```
-
-`npm run build` prints nothing on success.
 
 ## Run (agent path)
 
@@ -34,59 +22,37 @@ npm run build   # tsc -> dist/index.js
 .claude/skills/run-bktide/smoke.sh
 ```
 
-This builds the project, then runs 11 representative invocations covering
-the **token-free** command surface and checks each one's exit code:
-`--help`, `--version`, a subcommand's `--help`, `prime`, `completions`
-(fish/bash/zsh), `token --check`, an unknown command, the `boom` test-error
-command, and an authenticated command run *without* a token (expected to
-fail with setup guidance, exit 1). Prints `OK`/`FAIL` per check and a final
-`SMOKE TEST: PASSED`/`FAILED`.
+This installs, builds, then runs the **token-free** command surface and
+checks each exit code: help for several commands, `--version`, `prime`,
+`completions`, `token --check`, an unknown command, the `boom` test-error
+command, and an authenticated command without a token (expected to fail with
+setup guidance). It prints `OK`/`FAIL` per check and ends with
+`SMOKE TEST: PASSED` or `FAILED`.
 
-Sample output from an actual run:
-
-```
-== token-free command surface ==
-OK:   --help
-OK:   --version
-OK:   <command> --help (builds)
-OK:   prime
-OK:   completions fish
-OK:   completions bash
-OK:   completions zsh
-OK:   token --check (no token)
-OK:   unknown command
-OK:   boom (forced error path)
-OK:   authenticated cmd w/o token
-
-SMOKE TEST: PASSED
-```
+It hides any token you have in the environment or the keychain, so it makes
+no Buildkite API calls. Running `bin/bktide` yourself does use that token.
 
 ## Run (human path)
 
 ```bash
 bin/bktide <command> [args]       # runs the built dist/index.js
-npm run dev -- <command> [args]   # rebuilds via ts-node + build-and-run.js, then runs
+npm run dev -- <command> [args]   # rebuilds, then runs
 ```
-
-`bin/bktide` is a one-line wrapper (`npm run start --silent -- "$@"`) — it
-requires `npm run build` to have already produced `dist/index.js`.
-`npm run dev` rebuilds and runs in one step, useful while iterating.
 
 ## Auth (for authenticated commands)
 
-Every command except `prime`, `completions`, `token`, and the `boom` test
-command has `requiresToken = true` (the `BaseCommand` default; `grep -rn
-requiresToken src/commands` for the list) and will refuse to run without a
-Buildkite API token. Token resolution order: `--token <t>` flag →
-`BUILDKITE_API_TOKEN`/`BK_TOKEN` env var → macOS keychain (via
-`bktide token --store`, interactive).
+Every command except `prime`, `completions`, `token` and `boom` needs a
+Buildkite API token. Resolution order: `--token <t>` flag →
+`BUILDKITE_API_TOKEN`/`BK_TOKEN` env var → system keychain (set by the user
+with `bktide token --store`, which refuses to run from an agent session).
+Scopes are listed in `src/services/RequiredScopes.ts`.
 
-**This skill has only driven the token-free surface above.** To extend
-coverage to authenticated commands, get a token at
-https://buildkite.com/user/api-access-tokens/new with the scopes listed in
-`src/services/RequiredScopes.ts` and either export `BUILDKITE_API_TOKEN=...`
-or pass `--token`. Good first commands to verify with a real token: `bktide viewer`,
-`bktide orgs`, `bktide --format json orgs`.
+There's no mock mode outside the vitest suite. With a real token, start with
+read-only commands: `bin/bktide viewer`, `bin/bktide orgs`.
+
+`build create`, `build rebuild`, `build retry-failed` and `job retry` start
+real CI work. Only run them on a build the user named. `build retry-failed`
+takes `--dry-run` to list the jobs first.
 
 ## Test
 
@@ -94,27 +60,12 @@ or pass `--token`. Good first commands to verify with a real token: `bktide view
 npm test
 ```
 
-Pure vitest unit tests with pattern-based/MSW mocking — does not exercise
-the built `dist/index.js` binary (that's what `smoke.sh` is for).
-
----
+Vitest unit tests with mocked APIs. They don't exercise the built
+`dist/index.js` binary; `smoke.sh` does.
 
 ## Gotchas
 
-- **`prime` ignores `--format`** — `bin/bktide --format json prime` prints
-  the exact same static XML-ish text as the plain run. Every other command
-  checked (`token --check`, etc.) does respect `--format json`.
-- **`boom` prints its error message twice** — `bin/bktide boom` (used to
-  test the error-handling path) writes the same "Boom! This is a test
-  error" block to stderr twice in one run. Confirmed by capturing stdout
-  and stderr separately; not a terminal artifact. Looks like a real
-  double-emit bug in the error handling / logging path, not something this
-  skill should paper over.
-- **`~/.local/state/bktide/logs/cli.log` stayed empty** during this session
-  even after running commands and `bin/bktide --debug viewer`. If you need
-  logs for debugging, don't assume the file has content — check log level
-  / whether the code path you're exercising actually logs.
-- **No offline/mock mode exists** for authenticated commands — there's no
-  `--mock` flag or documented way to point bktide at fixture data outside
-  the vitest test suite. If you don't have a token, the token-free surface
-  in `smoke.sh` is the ceiling of what you can drive.
+- **`prime` ignores `--format`** and always prints the same static text.
+- **`~/.local/state/bktide/logs/cli.log` only gets log messages**, not command
+  output or uncaught errors. Pass `--debug` to get more than warnings and
+  errors in it. Set `XDG_STATE_HOME` to keep test runs out of the real one.
