@@ -26,7 +26,7 @@ Active development plans and implemented features:
 
 - [Alfred Link Integration](planning/alfred-link-plan.md) - Auto-linking Alfred workflow (not implemented)
 - [Doctor Command](planning/doctor-plan.md) - Environment diagnostics command (not implemented)  
-- [Intelligent Release](planning/intelligent-release.md) - Smart release system (implemented but not active)
+- [Intelligent Release](planning/intelligent-release.md) - Skipping releases for docs-only changes (not in use)
 
 ## Contributing
 

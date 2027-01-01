@@ -1,6 +1,6 @@
 # Intelligent Release Strategy
 
-**Status**: ✅ **Implemented but Not Active** - The intelligent release system is fully implemented but we are not using it for releases yet. Currently using standard release-on-every-commit approach.
+**Status**: Not in use. `release-on-main` (`.github/workflows/release.yml`) publishes a release for every commit to `main` that passes CI. The workflow described here ran alongside it until December 2026 and was removed because its change check failed whenever there was something to release. The detection script is still in `scripts/`.
 
 This document describes the intelligent release system that only creates releases when there are material changes to the npm package or Alfred workflow.
 
@@ -61,33 +61,25 @@ The `scripts/detect-material-changes.js` script:
 - Returns exit code 0 if release needed, 1 if not
 
 ### 2. GitHub Workflow
-The workflow has two jobs:
-1. **check-changes**: Runs change detection and determines if release is needed
-2. **release**: Only runs if material changes detected
+The removed workflow had two jobs:
+1. **check-changes**: Ran change detection and determined if a release was needed
+2. **release**: Only ran if material changes were detected
 
-## Migration Path
+## Bringing It Back
 
-### Option 1: Replace Existing Workflow
-```bash
-# Rename the new workflow to replace the old one
-mv .github/workflows/release-intelligent.yml .github/workflows/release-on-main.yml
-```
+Add the check to `release.yml` instead of running a second workflow. Both would start from the same CI run and could each publish a release.
 
-### Option 2: Run Both in Parallel (Testing)
-Keep both workflows and compare their behavior. The intelligent workflow won't create duplicate releases due to version computation.
+1. Fix `scripts/detect-material-changes.js --json` so it prints only JSON. It currently prints progress lines first, which `jq` can't parse.
+2. Add a `check-changes` job to `release.yml` and make its `release` job depend on the result.
 
-### Option 3: Gradual Migration
-1. Keep current workflow disabled: Add `if: false` to the release job
-2. Run intelligent workflow in parallel
-3. Monitor for a few releases
-4. Remove old workflow when confident
+The old workflow is in git history: `git log -- .github/workflows/release-intelligent.yml`.
 
 ## Manual Release Override
 
 Sometimes you may want to force a release even without material changes (e.g., for security updates in dependencies).
 
 ### Option 1: Workflow Dispatch
-Add this to the intelligent release workflow:
+Add this to the release workflow:
 
 ```yaml
 on:
@@ -145,7 +137,7 @@ node scripts/detect-material-changes.js
 
 ## Monitoring Releases
 
-The workflow provides detailed information:
+The workflow provided detailed information:
 - **GitHub Actions Summary**: Shows why release was triggered or skipped
 - **Release Notes**: Include the reason for release
 - **Workflow Logs**: Detailed file change information
